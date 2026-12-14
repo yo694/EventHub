@@ -27,4 +27,9 @@ class User < ApplicationRecord
   validates :phone_number,
                 format: { with: /\A[6-9]\d{9}\z/ },
                 allow_blank: true
+
+  def organiser_approved?
+    organiser? && approved?
+  end
+
 end
