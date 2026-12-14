@@ -1,0 +1,54 @@
+<h1>Edit Event</h1>
+
+<% if @event.errors.any? %>
+  <div>
+    <h3><%= pluralize(@event.errors.count, "error") %> prevented this event from being updated:</h3>
+
+    <ul>
+      <% @event.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @event do |form| %>
+
+  <div>
+    <%= form.label :title %>
+    <%= form.text_field :title %>
+  </div>
+
+  <div>
+    <%= form.label :description %>
+    <%= form.text_area :description %>
+  </div>
+
+  <div>
+    <%= form.label :venue %>
+    <%= form.text_field :venue %>
+  </div>
+
+  <div>
+    <%= form.label :city %>
+    <%= form.text_field :city %>
+  </div>
+
+  <div>
+    <%= form.label :category_id %>
+    <%= form.collection_select :category_id, Category.all, :id, :name, prompt: "Select Category" %>
+  </div>
+
+  <div>
+    <%= form.label :start_time %>
+    <%= form.datetime_local_field :start_time %>
+  </div>
+
+  <div>
+    <%= form.label :end_time %>
+    <%= form.datetime_local_field :end_time %>
+  </div>
+
+  <%= form.submit "Update Event" %>
+
+<% end %>

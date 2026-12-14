@@ -20,7 +20,7 @@ class CategoriesController < ApplicationController
   def create
     @category = Category.new(category_params)
 
-    if @category.save!
+    if @category.save
       redirect_to categories_path, notice: "Category created succesfully"
     else
       render :new , status: :unprocessable_entity
@@ -30,7 +30,7 @@ class CategoriesController < ApplicationController
   def update 
     @category = Category.find(params[:id])
 
-    if @category.update!(category_params)
+    if @category.update(category_params)
       redirect_to categories_path, notice: "Category updated successfully"
     else
       render :edit , status: :unprocessable_entity

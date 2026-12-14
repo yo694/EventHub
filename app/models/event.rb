@@ -11,7 +11,7 @@ class Event < ApplicationRecord
   validates :title, :category, :venue, :city, :start_time, :end_time, presence: true
 
   validate :end_time_after_start_time
-  validate :start_time_must_be_in_future
+  validate :start_time_must_be_in_future, on: :create
   validate :event_duration_within_seven_days
   validate :organiser_must_be_approved_to_publish
 
@@ -28,7 +28,7 @@ class Event < ApplicationRecord
     end
   end
 
-  def start_time_must_be_in_future, on: :create
+  def start_time_must_be_in_future
     return if start_time.blank?
     if start_time <= Time.current
       errors.add(:start_time, "must be in the future")
