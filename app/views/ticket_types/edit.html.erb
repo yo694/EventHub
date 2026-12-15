@@ -1,0 +1,30 @@
+<h1>Edit Ticket Type</h1>
+
+  <% if @ticket_type.errors.any? %>
+    <% @ticket_type.errors.full_messages.each do |message| %>
+      <p><%= message %></p>
+    <% end %>
+  <% end %>
+
+<%= form_with model: [@event, @ticket_type] do |form| %>
+
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name %>
+  </div>
+
+  <div>
+    <%= form.label :price %>
+    <%= form.number_field :price, step: 0.01 %>
+  </div>
+
+  <div>
+    <%= form.label :total_seats %>
+    <%= form.number_field :total_seats %>
+  </div>
+
+  <%= form.submit "Update Ticket Type" %>
+
+<% end %>
+
+<%= link_to "Back", events_path %>

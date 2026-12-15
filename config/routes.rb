@@ -15,7 +15,12 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-  resources :categories,:events
+  resources :categories
+
+  resources :events do
+    resources :ticket_types, except: [:index, :show]
+  end
+
   root "home#index"
   patch "events/:id/publish", to: "events#publish", as: :publish_event
 

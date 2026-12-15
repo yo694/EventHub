@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_14_110358) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_15_070618) do
   create_table "categories", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
@@ -33,6 +33,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_110358) do
     t.index ["user_id"], name: "index_events_on_user_id"
   end
 
+  create_table "ticket_types", force: :cascade do |t|
+    t.integer "event_id", null: false
+    t.string "name"
+    t.decimal "price"
+    t.integer "total_seats"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_ticket_types_on_event_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -53,4 +63,5 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_14_110358) do
 
   add_foreign_key "events", "categories"
   add_foreign_key "events", "users"
+  add_foreign_key "ticket_types", "events"
 end

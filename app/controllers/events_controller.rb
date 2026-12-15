@@ -1,7 +1,7 @@
 class EventsController < ApplicationController
-
+  before_action :authenticate_user!, except: [:show]
   before_action :set_event, only: [:show, :edit, :update, :destroy,:publish]
-  before_action :authorize_event_owner, only: [:show, :edit, :update, :destroy,:publish]
+  before_action :authorize_event_owner, only: [ :edit, :update, :destroy,:publish]
 
   def index
     unless user_signed_in?
