@@ -1,0 +1,32 @@
+<h1>Book Tickets</h1>
+
+<h2><%= @event.title %></h2>
+
+<%= form_with model: [@event, @booking] do |f| %>
+
+  <% if @booking.errors.any? %>
+    <ul>
+      <% @booking.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <h3>Select Tickets</h3>
+
+  <%= f.fields_for :booking_items do |item_form| %>
+    <div>
+      <strong><%= item_form.object.ticket_type.name %></strong>
+
+      <p>Price: <%= item_form.object.ticket_type.price %></p>
+
+      <%= item_form.hidden_field :ticket_type_id %>
+
+      <%= item_form.label :quantity, "Quantity" %>
+      <%= item_form.number_field :quantity, min: 0, max: 6 %>
+    </div>
+  <% end %>
+
+  <%= f.submit "Book Tickets" %>
+
+<% end %>

@@ -19,7 +19,9 @@ Rails.application.routes.draw do
 
   resources :events do
     resources :ticket_types, except: [:index, :show]
+    resources :bookings, only: [:new, :create]
   end
+  resources :bookings, only: [:index, :show, :destroy]
 
   root "home#index"
   patch "events/:id/publish", to: "events#publish", as: :publish_event

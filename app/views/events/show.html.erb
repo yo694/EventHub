@@ -1,3 +1,4 @@
+
 <h1><%= @event.title %></h1>
 
 <p><strong>Description:</strong> <%= @event.description %></p>
@@ -13,7 +14,7 @@
 <% @event.ticket_types.each do |ticket| %>
   <div>
     <p>Name: <%= ticket.name %></p>
-    <p>Price: <%= ticket.price %></p>
+    <p>Price: ₹<%= ticket.price %></p>
     <p>Total Seats: <%= ticket.total_seats %></p>
 
     <% if user_signed_in? && current_user == @event.user && current_user.organiser? %>
@@ -39,5 +40,9 @@
 <% end %>
 
 <% if @event.published? && !@event.completed? %>
-  <%= link_to "Book", new_user_session_path(redirect_to: events_path) %>
+  <% if user_signed_in? && current_user.attendee? %>
+    <%= link_to "Book", new_event_booking_path(@event) %>
+  <% elsif !user_signed_in? %>
+    <%= link_to "Book", new_user_session_path %>
+  <% end %>
 <% end %>

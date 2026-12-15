@@ -1,0 +1,45 @@
+<h1>Booking Details</h1>
+
+<h2>Booking Reference: <%= @booking.booking_reference %></h2>
+
+<p>
+  <strong>Event:</strong>
+  <%= @booking.event.title %>
+</p>
+
+<p>
+  <strong>Booking Status:</strong>
+  <%= @booking.status.capitalize %>
+</p>
+
+<h3>Tickets Booked</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Ticket Type</th>
+      <th>Price</th>
+      <th>Quantity</th>
+      <th>Amount</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @booking.booking_items.each do |item| %>
+      <tr>
+        <td><%= item.ticket_type.name %></td>
+        <td>₹<%= item.price %></td>
+        <td><%= item.quantity %></td>
+        <td>₹<%= item.price * item.quantity %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<h3>Payment Summary</h3>
+
+<p>Subtotal: ₹<%= @booking.subtotal %></p>
+<p>Discount: ₹<%= @booking.discount_amount %></p>
+<p><strong>Total: ₹<%= @booking.total_amount %></strong></p>
+
+<%= link_to "Back to Events", root_path %>

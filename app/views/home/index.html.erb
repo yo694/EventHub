@@ -1,4 +1,7 @@
 <h1>Welcome to EventHub</h1>
+<% if user_signed_in? && current_user.attendee? %>
+  <%= link_to "My Bookings", bookings_path %>
+<% end %>
 
 <h2>Upcoming Events</h2>
 
