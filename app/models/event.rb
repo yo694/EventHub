@@ -2,6 +2,7 @@ class Event < ApplicationRecord
   belongs_to :user
   belongs_to :category
   has_many :ticket_types, dependent: :destroy
+  has_many :bookings,dependent: :destroy
 
   enum :status, {
     draft: 0,

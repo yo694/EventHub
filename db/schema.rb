@@ -10,7 +10,32 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_070618) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_15_082825) do
+  create_table "booking_items", force: :cascade do |t|
+    t.integer "booking_id", null: false
+    t.integer "ticket_type_id", null: false
+    t.integer "quantity"
+    t.decimal "price"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id"], name: "index_booking_items_on_booking_id"
+    t.index ["ticket_type_id"], name: "index_booking_items_on_ticket_type_id"
+  end
+
+  create_table "bookings", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "event_id", null: false
+    t.string "booking_reference"
+    t.decimal "subtotal"
+    t.decimal "discount_amount"
+    t.decimal "total_amount"
+    t.integer "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_bookings_on_event_id"
+    t.index ["user_id"], name: "index_bookings_on_user_id"
+  end
+
   create_table "categories", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
@@ -61,6 +86,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_070618) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "booking_items", "bookings"
+  add_foreign_key "booking_items", "ticket_types"
+  add_foreign_key "bookings", "events"
+  add_foreign_key "bookings", "users"
   add_foreign_key "events", "categories"
   add_foreign_key "events", "users"
   add_foreign_key "ticket_types", "events"

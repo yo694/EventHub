@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  event: one
+  booking_reference: MyString
+  subtotal: 9.99
+  discount_amount: 9.99
+  total_amount: 9.99
+  status: 1
+
+two:
+  user: two
+  event: two
+  booking_reference: MyString
+  subtotal: 9.99
+  discount_amount: 9.99
+  total_amount: 9.99
+  status: 1
