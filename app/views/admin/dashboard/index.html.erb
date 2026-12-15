@@ -1,6 +1,8 @@
 <h1>Admin Dashboard</h1>
 
 <h2>Welcome, <%= current_user.full_name %></h2>
+<%= link_to "Manage Categories", categories_path %>
+
 <h2>Pending Organisers</h2>
 
 <% @pending_organisers.each do |organiser| %>
