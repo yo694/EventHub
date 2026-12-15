@@ -1,9 +1,14 @@
 class EventsController < ApplicationController
 
-  before_action :set_event, only: [:show, :edit, :update, :destroy]
-  before_action :authorize_event_owner, only: [:show, :edit, :update, :destroy]
+  before_action :set_event, only: [:show, :edit, :update, :destroy,:publish]
+  before_action :authorize_event_owner, only: [:show, :edit, :update, :destroy,:publish]
 
   def index
+    unless user_signed_in?
+      redirect_to root_path
+      return 
+    end
+    
     @events = current_user.events
   end
 
@@ -37,6 +42,14 @@ class EventsController < ApplicationController
 
   end
 
+  def publish
+    if @event.update(status: :published)
+      redirect_to events_path, notice: "Event published successfully."
+    else
+      redirect_to events_path, alert: @event.errors.full_messages.to_sentence
+    end
+  end
+
   def destroy
     if @event.destroy
       redirect_to events_path, notice: "event deleted successfully"
@@ -64,6 +77,8 @@ class EventsController < ApplicationController
   end
   
   def authorize_event_owner
+    return unless user_signed_in?
+
     unless @event.user_id == current_user.id
       redirect_to events_path, alert: "You are not authorized to access this event."
       return 

@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   # root "posts#index"
   resources :categories,:events
   root "home#index"
+  patch "events/:id/publish", to: "events#publish", as: :publish_event
 
   
 end

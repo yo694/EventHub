@@ -9,7 +9,6 @@
     <p>Email: <%= organiser.email %></p>
     <p>Status: <%= organiser.organiser_approval_status %></p>
   </div>
-  <%= button_to "Approve", admin_organiser_approval_path(organiser), method: :patch %>
-  <%= button_to "Reject", admin_organiser_approval_path(organiser), method: :patch,
-    params: { status: "rejected" } %>
+  <%= button_to "Approve", admin_organiser_approval_path(organiser), method: :patch ,params: {status: "approved" }%>
+  <%= button_to "Reject", admin_organiser_approval_path(organiser), method: :patch ,params: { status: "rejected" } %>
 <% end %>

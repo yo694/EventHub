@@ -8,5 +8,14 @@
 <p><strong>End:</strong> <%= @event.end_time %></p>
 <p><strong>Status:</strong> <%= @event.status %></p>
 
-<%= link_to "Back", events_path %>
-<%= link_to "Edit", edit_event_path(@event) %>
+<%= link_to "Back", root_path %>
+
+<% if user_signed_in? && current_user == @event.user && current_user.organiser? %>
+  <% if @event.draft? && !@event.completed? %>
+    <%= link_to "Edit", edit_event_path(@event) %>
+  <% end %>
+<% end %>
+
+<% if @event.published? && !@event.completed? %>
+  <%= link_to "Book", new_user_session_path %>
+<% end %>

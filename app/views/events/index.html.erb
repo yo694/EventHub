@@ -7,7 +7,9 @@
     <h3><%= event.title %></h3>
     <p><%= event.city %></p>
     <p><%= event.status %></p>
-
+    <% if event.draft? && current_user.organiser_approved? %>
+       <%= button_to "Publish", publish_event_path(event), method: :patch %>
+    <% end %>
     <%= link_to "View", event_path(event) %>
     <%= link_to "Edit", edit_event_path(event) %>
     <%= button_to "Delete", event_path(event), method: :delete %>
