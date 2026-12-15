@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_082825) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_15_085011) do
   create_table "booking_items", force: :cascade do |t|
     t.integer "booking_id", null: false
     t.integer "ticket_type_id", null: false
@@ -32,6 +32,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_082825) do
     t.integer "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["booking_reference"], name: "index_bookings_on_booking_reference", unique: true
     t.index ["event_id"], name: "index_bookings_on_event_id"
     t.index ["user_id"], name: "index_bookings_on_user_id"
   end
