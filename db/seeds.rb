@@ -7,3 +7,22 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+email = "admin@gmail.com"
+password = "kpass123"
+
+if User.exists?(email: email,role: :admin)
+  puts "Admin data already exists"
+else
+  User.create!( full_name: "Admin",
+    email: email,
+    password: password,
+    role: :admin,
+    account_status: :active
+  )
+
+  puts "Admin data inserted successfully."
+end
+
+
+
