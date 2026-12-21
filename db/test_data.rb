@@ -10,6 +10,10 @@
 #   arjun.attendee@example.com      attendee
 #   sneha.attendee@example.com      attendee
 #   vikram.attendee@example.com     attendee
+#   ananya.organiser@example.com    organiser, approved
+#   karan.rejected@example.com      organiser, rejected
+#   rohit.deactivated@example.com   attendee, account deactivated
+#   meera / aditya / kavya / farhan .attendee@example.com   attendees
 
 abort "Refusing to load test data outside development" unless Rails.env.development?
 
@@ -19,14 +23,15 @@ ActiveRecord::Base.transaction do
   # Admin from the normal seeds
   load Rails.root.join("db/seeds.rb")
 
-  def upsert_user(email:, full_name:, phone:, role:, approval: :pending)
+  def upsert_user(email:, full_name:, phone:, role:, approval: :pending, status: :active, reason: nil)
     User.find_or_create_by!(email: email) do |u|
       u.full_name = full_name
       u.phone_number = phone
       u.password = PASSWORD
       u.role = role
-      u.account_status = :active
+      u.account_status = status
       u.organiser_approval_status = approval
+      u.rejection_reason = reason
     end
   end
 
@@ -43,7 +48,24 @@ ActiveRecord::Base.transaction do
   vikram = upsert_user(email: "vikram.attendee@example.com", full_name: "Vikram Singh",
                        phone: "9876500006", role: :attendee)
 
-  categories = %w[Music Technology Sports Food Comedy Art].index_with do |name|
+  # Batch 2 users
+  ananya = upsert_user(email: "ananya.organiser@example.com", full_name: "Ananya Das",
+                       phone: "9876500007", role: :organiser, approval: :approved)
+  upsert_user(email: "karan.rejected@example.com", full_name: "Karan Malhotra",
+              phone: "9876500008", role: :organiser, approval: :rejected,
+              reason: "Incomplete business details provided")
+  upsert_user(email: "rohit.deactivated@example.com", full_name: "Rohit Verma",
+              phone: "9876500009", role: :attendee, status: :deactivated)
+  meera = upsert_user(email: "meera.attendee@example.com", full_name: "Meera Nair",
+                      phone: "9876500010", role: :attendee)
+  aditya = upsert_user(email: "aditya.attendee@example.com", full_name: "Aditya Joshi",
+                       phone: "9876500011", role: :attendee)
+  kavya = upsert_user(email: "kavya.attendee@example.com", full_name: "Kavya Menon",
+                      phone: "9876500012", role: :attendee)
+  farhan = upsert_user(email: "farhan.attendee@example.com", full_name: "Farhan Ali",
+                       phone: nil, role: :attendee)
+
+  categories = %w[Music Technology Sports Food Comedy Art Theatre Workshop].index_with do |name|
     Category.where("LOWER(name) = ?", name.downcase).first || Category.create!(name: name)
   end
 
@@ -81,8 +103,79 @@ ActiveRecord::Base.transaction do
     { title: "Monsoon Jazz Evening", category: "Music", organiser: rahul, venue: "Blue Frog",
       city: "Pune", start: base + 12.days + 19.hours, hours: 3, status: :cancelled,
       description: "Cancelled due to venue unavailability.",
-      tickets: [["General", 799, 100]], codes: [] }
+      tickets: [["General", 799, 100]], codes: [] },
+
+    # Batch 2 events
+    { title: "Hamlet Reimagined", category: "Theatre", organiser: ananya, venue: "Prithvi Theatre",
+      city: "Mumbai", start: base + 2.days + 19.hours, hours: 3, status: :published,
+      description: "A modern-dress staging of Hamlet. Starts in two days.",
+      tickets: [["Balcony", 450, 80], ["Stalls", 900, 120]], codes: [["DRAMA25", 25, 40]] },
+    { title: "Pottery for Beginners", category: "Workshop", organiser: ananya, venue: "Clay Studio",
+      city: "Bengaluru", start: base + 6.days + 15.hours, hours: 3, status: :published,
+      description: "Hands-on wheel throwing. Very limited seats.",
+      tickets: [["Seat", 1800, 8]], codes: [["CLAYLAST", 10, 5, 4]] },
+    { title: "Open Mic Poetry", category: "Art", organiser: ananya, venue: "Cafe Lit",
+      city: "Kolkata", start: base + 4.days + 18.hours, hours: 2, status: :published,
+      description: "Free entry: bring a poem or just listen.",
+      tickets: [["Free Entry", 0, 60]], codes: [] },
+    { title: "Goa Music Week", category: "Music", organiser: priya, venue: "Vagator Beach",
+      city: "Goa", start: base + 60.days + 16.hours, hours: 7 * 24, status: :published,
+      description: "Seven-day beach festival (the maximum length allowed).",
+      tickets: [["Day Pass", 1499, 2000], ["Full Week", 7999, 800], ["Backstage", 19999, 25]],
+      codes: [["GOAEARLY", 30, 100], ["OLDPROMO", 50, 100, 0, :expired], ["PAUSED", 40, 100, 0, :inactive]] },
+    { title: "IPL Fan Screening", category: "Sports", organiser: rahul, venue: "Inorbit Mall Atrium",
+      city: "Hyderabad", start: base + 18.days + 19.hours, hours: 4, status: :published,
+      description: "Big-screen match screening with snacks.",
+      tickets: [["Standing", 149, 300], ["Seated", 299, 150]], codes: [] },
+    { title: "Startup Pitch Night", category: "Technology", organiser: ananya, venue: "91springboard",
+      city: "Delhi", start: base + 25.days + 18.hours, hours: 4, status: :published,
+      description: "Ten founders pitch to a live panel of investors.",
+      tickets: [["Audience", 299, 200], ["Founder Slot", 2500, 10]], codes: [["PITCH10", 10, 50]] },
+    { title: "Biryani Masterclass", category: "Food", organiser: rahul, venue: "Taj Krishna Kitchen",
+      city: "Hyderabad", start: base + 35.days + 11.hours, hours: 4, status: :draft,
+      description: "Draft: chef confirmation pending.",
+      tickets: [["Participant", 2499, 20]], codes: [] },
+    { title: "Improv Jam", category: "Comedy", organiser: ananya, venue: "Canvas Laugh Club",
+      city: "Noida", start: base + 9.days + 20.hours, hours: 2, status: :cancelled,
+      description: "Cancelled: performers unavailable.",
+      tickets: [["General", 399, 100]], codes: [] }
   ]
+
+  # Batch 3: 20 more published events
+  batch3 = [
+    ["Retro Bollywood Night", "Music", "Hard Rock Cafe", "Bengaluru"],
+    ["Carnatic Classics Concert", "Music", "Music Academy", "Chennai"],
+    ["EDM Rooftop Party", "Music", "Skyye Lounge", "Bengaluru"],
+    ["Cloud Native Conference", "Technology", "HICC", "Hyderabad"],
+    ["React India Workshop", "Technology", "WeWork Galaxy", "Bengaluru"],
+    ["Cybersecurity Bootcamp", "Technology", "IIT Bombay Auditorium", "Mumbai"],
+    ["Corporate Cricket Cup", "Sports", "Gymkhana Ground", "Pune"],
+    ["Cyclothon Sunrise Ride", "Sports", "Cubbon Park", "Bengaluru"],
+    ["Yoga by the Lake", "Sports", "Hussain Sagar Lakefront", "Hyderabad"],
+    ["Chai & Chaat Trail", "Food", "Chandni Chowk", "Delhi"],
+    ["Wine & Cheese Evening", "Food", "Sula Vineyards", "Nashik"],
+    ["Vegan Baking Class", "Food", "The Baker's Table", "Kochi"],
+    ["Sketch Comedy Special", "Comedy", "Kenny's Comedy Club", "Hyderabad"],
+    ["Roast Battle Night", "Comedy", "Bonobo", "Mumbai"],
+    ["Photography Walk", "Art", "Fort Kochi Heritage Zone", "Kochi"],
+    ["Mural Painting Day", "Art", "Lodhi Art District", "Delhi"],
+    ["Shakespeare in the Park", "Theatre", "Jayanagar Park", "Bengaluru"],
+    ["Kathakali Showcase", "Theatre", "Kerala Kalamandalam", "Thrissur"],
+    ["Public Speaking Masterclass", "Workshop", "British Council", "Chennai"],
+    ["Candle Making Workshop", "Workshop", "Craft Collective", "Jaipur"]
+  ]
+  b3_organisers = [priya, rahul, ananya]
+  batch3.each_with_index do |(title, cat, venue, city), i|
+    price = [0, 249, 399, 599, 899, 1299][i % 6]
+    events_data << {
+      title: title, category: cat, organiser: b3_organisers[i % 3], venue: venue, city: city,
+      start: base + (3 + i * 4).days + (10 + i % 9).hours, hours: [2, 3, 4, 6, 8][i % 5],
+      status: :published, description: "#{title} at #{venue}, #{city}.",
+      tickets: price.zero? ? [["Free Pass", 0, 100 + i * 10]] :
+                             [["General", price, 100 + i * 20], ["Premium", price * 2, 20 + i]],
+      codes: i.even? && price.positive? ? [["SAVE#{10 + i}", 10 + i, 50]] : []
+    }
+  end
 
   events = events_data.to_h do |d|
     event = Event.find_or_initialize_by(title: d[:title])
@@ -94,8 +187,13 @@ ActiveRecord::Base.transaction do
       )
       event.save!
       d[:tickets].each { |name, price, seats| event.ticket_types.create!(name: name, price: price, total_seats: seats) }
-      d[:codes].each do |code, pct, max|
-        event.discount_codes.create!(code: code, discount_percentage: pct, max_uses: max, expires_at: d[:start])
+      # code, percent, max uses, [already used], [:expired | :inactive]
+      d[:codes].each do |code, pct, max, used = 0, state = nil|
+        event.discount_codes.create!(
+          code: code, discount_percentage: pct, max_uses: max, used_count: used,
+          expires_at: state == :expired ? 1.day.ago : d[:start],
+          active: state != :inactive
+        )
       end
     end
     [d[:title], event]
@@ -109,10 +207,34 @@ ActiveRecord::Base.transaction do
     [sneha, "Stand-up Saturday", { "Front Row" => 2 }, nil],
     [vikram, "City Marathon 2027", { "Half Marathon" => 1 }, "RUN20"],
     [vikram, "Modern Art Expo", { "Entry" => 3 }, nil],
-    [rahul, "Sunburn Indie Night", { "VIP" => 2 }, nil] # organiser booking someone else's event
+    [rahul, "Sunburn Indie Night", { "VIP" => 2 }, nil], # organiser booking someone else's event
+
+    # Batch 2 bookings
+    [meera, "Hamlet Reimagined", { "Stalls" => 2 }, "DRAMA25"],
+    [aditya, "Hamlet Reimagined", { "Balcony" => 4, "Stalls" => 2 }, nil], # max 6 seats
+    [kavya, "Pottery for Beginners", { "Seat" => 6 }, "CLAYLAST"],          # 6 of 8 seats gone, code now used up
+    [farhan, "Pottery for Beginners", { "Seat" => 1 }, nil],                 # 1 seat left
+    [meera, "Open Mic Poetry", { "Free Entry" => 2 }, nil],
+    [aditya, "Goa Music Week", { "Full Week" => 2, "Backstage" => 1 }, "GOAEARLY"],
+    [kavya, "Goa Music Week", { "Day Pass" => 5 }, nil],
+    [farhan, "IPL Fan Screening", { "Seated" => 3 }, nil],
+    [arjun, "Startup Pitch Night", { "Audience" => 2 }, "PITCH10"],
+    [sneha, "Goa Music Week", { "Backstage" => 1 }, nil],
+    [priya, "Startup Pitch Night", { "Founder Slot" => 1 }, nil],
+    [vikram, "Street Food Festival", { "Day Pass" => 2 }, nil, :cancelled],
+    [meera, "Rails & Ruby Meetup", { "Standard" => 1 }, nil, :cancelled]
   ]
 
-  bookings.each do |user, title, items, code|
+  # Batch 3 bookings: two attendees on each new event
+  b3_attendees = [arjun, sneha, vikram, meera, aditya, kavya, farhan]
+  batch3.each_with_index do |(title, *), i|
+    ticket = events.fetch(title).ticket_types.order(:id).first.name
+    2.times do |k|
+      bookings << [b3_attendees[(i + k * 3) % b3_attendees.size], title, { ticket => 1 + (i + k) % 4 }, nil]
+    end
+  end
+
+  bookings.each do |user, title, items, code, final_status = nil|
     event = events.fetch(title)
     next if user.bookings.where(event: event).exists?
 
@@ -122,6 +244,7 @@ ActiveRecord::Base.transaction do
     end
     booking.save!
     booking.discount_code&.increment!(:used_count)
+    booking.update!(status: final_status) if final_status
   end
 end
 

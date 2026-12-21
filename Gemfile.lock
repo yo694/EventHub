@@ -133,6 +133,7 @@ GEM
     jbuilder (2.15.1)
       actionview (>= 7.0.0)
       activesupport (>= 7.0.0)
+    json (2.21.2)
     logger (1.7.0)
     loofah (2.25.3)
       crass (~> 1.0.2)
@@ -178,6 +179,10 @@ GEM
     nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
     orm_adapter (0.5.0)
+    pagy (43.8.11)
+      json
+      uri
+      yaml
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
@@ -281,6 +286,7 @@ GEM
       railties (>= 7.1.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
+    uri (1.1.4)
     warden (1.2.9)
       rack (>= 2.0.9)
     web-console (4.2.1)
@@ -295,6 +301,7 @@ GEM
     websocket-extensions (0.3.0)
     xpath (3.2.0)
       nokogiri (~> 1.8)
+    yaml (0.4.0)
     zeitwerk (2.8.3)
 
 PLATFORMS
@@ -315,6 +322,8 @@ DEPENDENCIES
   devise
   importmap-rails
   jbuilder
+  json (< 3)
+  pagy
   puma (>= 5.0)
   rails (~> 7.1.6)
   selenium-webdriver

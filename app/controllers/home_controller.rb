@@ -13,5 +13,7 @@ class HomeController < ApplicationController
     end
 
     @events = @events.order(start_time: :asc)
+    
+    @pagy, @events = pagy(:offset, @events, limit: 10)
   end
 end
