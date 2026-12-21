@@ -1,4 +1,3 @@
-
 <h1><%= @event.title %></h1>
 
 <p><strong>Description:</strong> <%= @event.description %></p>
@@ -14,7 +13,7 @@
 <% @event.ticket_types.each do |ticket| %>
   <div>
     <p>Name: <%= ticket.name %></p>
-    <p>Price: ₹<%= ticket.price %></p>
+    <p>Price:<%= ticket.price %></p>
     <p>Total Seats: <%= ticket.total_seats %></p>
 
     <% if user_signed_in? && current_user == @event.user && current_user.organiser? %>
@@ -29,6 +28,33 @@
 
 <% if user_signed_in? && current_user == @event.user && current_user.organiser? %>
   <%= link_to "Add Ticket Type", new_event_ticket_type_path(@event) %>
+<% end %>
+
+<% if user_signed_in? && current_user == @event.user && current_user.organiser? %>
+<h2>Discount Codes</h2>
+
+  <%= link_to "Create Discount Code", new_event_discount_code_path(@event) %>
+
+  <% @event.discount_codes.each do |discount| %>
+    <div>
+      <p>Code: <%= discount.code %></p>
+      <p>Discount: <%= discount.discount_percentage %>%</p>
+      <p>Maximum Uses: <%= discount.max_uses %></p>
+      <p>Used Count: <%= discount.used_count %></p>
+      <p>Expires At: <%= discount.expires_at %></p>
+      <p>Status: <%= discount.active? ? "Active" : "Deactivated" %></p>
+
+      <%= link_to "Edit",
+          edit_event_discount_code_path(@event, discount) %>
+
+      <% if discount.active? %>
+        <%= button_to "Deactivate",
+            event_discount_code_path(@event, discount),
+            method: :patch,
+            params: { discount_code: { active: false } } %>
+      <% end %>
+    </div>
+  <% end %>
 <% end %>
 
 <%= link_to "Back", root_path %>

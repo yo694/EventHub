@@ -1,0 +1,40 @@
+<h1>Create Discount Code</h1>
+
+<%= form_with model: [@event, @discount_code] do |f| %>
+
+  <% if @discount_code.errors.any? %>
+    <% @discount_code.errors.full_messages.each do |message| %>
+      <p><%= message %></p>
+    <% end %>
+  <% end %>
+
+  <div>
+    <%= f.label :code %>
+    <%= f.text_field :code %>
+  </div>
+
+  <div>
+    <%= f.label :discount_percentage %>
+    <%= f.number_field :discount_percentage, min: 1, max: 100 %>
+  </div>
+
+  <div>
+    <%= f.label :max_uses %>
+    <%= f.number_field :max_uses, min: 1 %>
+  </div>
+
+  <div>
+    <%= f.label :expires_at %>
+    <%= f.datetime_local_field :expires_at %>
+  </div>
+
+  <div>
+    <%= f.label :active %>
+    <%= f.check_box :active %>
+  </div>
+
+  <%= f.submit "Create Discount Code" %>
+
+<% end %>
+
+<%= link_to "Back to Event", event_path(@event) %>

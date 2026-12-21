@@ -23,7 +23,16 @@ class BookingsController < ApplicationController
     @booking = @event.bookings.new(booking_params)
     @booking.user = current_user
 
-    if @booking.save
+    booking_saved = Booking.transaction do
+      if @booking.save
+        @booking.discount_code&.increment!(:used_count)
+        true
+      else
+        false
+      end
+    end
+
+    if booking_saved
       redirect_to booking_path(@booking),
                   notice: "Booking created successfully."
     else
@@ -44,7 +53,16 @@ class BookingsController < ApplicationController
       return
     end
 
-    if @booking.update(status: :cancelled)
+    booking_cancelled = Booking.transaction do
+      if @booking.update(status: :cancelled)
+        @booking.discount_code&.decrement!(:used_count)
+        true
+      else
+        false
+      end
+    end
+
+    if booking_cancelled
       redirect_to bookings_path, notice: "Booking cancelled successfully."
     else
       redirect_to booking_path(@booking),
@@ -56,6 +74,7 @@ class BookingsController < ApplicationController
 
   def booking_params
     params.require(:booking).permit(
+      :discount_code_text,
       booking_items_attributes: [
         :id,
         :ticket_type_id,

@@ -26,6 +26,10 @@
       <%= item_form.number_field :quantity, min: 0, max: 6 %>
     </div>
   <% end %>
+   <h3>Discount Code</h3>
+
+  <%= f.label :discount_code_text, "Enter Discount Code" %>
+  <%= f.text_field :discount_code_text %>
 
   <%= f.submit "Book Tickets" %>
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_085011) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_17_084503) do
   create_table "booking_items", force: :cascade do |t|
     t.integer "booking_id", null: false
     t.integer "ticket_type_id", null: false
@@ -32,7 +32,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_085011) do
     t.integer "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "discount_code_id"
     t.index ["booking_reference"], name: "index_bookings_on_booking_reference", unique: true
+    t.index ["discount_code_id"], name: "index_bookings_on_discount_code_id"
     t.index ["event_id"], name: "index_bookings_on_event_id"
     t.index ["user_id"], name: "index_bookings_on_user_id"
   end
@@ -41,6 +43,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_085011) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "discount_codes", force: :cascade do |t|
+    t.integer "event_id", null: false
+    t.string "code", null: false
+    t.integer "discount_percentage", null: false
+    t.integer "max_uses", null: false
+    t.integer "used_count", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "code"], name: "index_discount_codes_on_event_id_and_code", unique: true
+    t.index ["event_id"], name: "index_discount_codes_on_event_id"
   end
 
   create_table "events", force: :cascade do |t|
@@ -89,8 +105,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_085011) do
 
   add_foreign_key "booking_items", "bookings"
   add_foreign_key "booking_items", "ticket_types"
+  add_foreign_key "bookings", "discount_codes"
   add_foreign_key "bookings", "events"
   add_foreign_key "bookings", "users"
+  add_foreign_key "discount_codes", "events"
   add_foreign_key "events", "categories"
   add_foreign_key "events", "users"
   add_foreign_key "ticket_types", "events"
