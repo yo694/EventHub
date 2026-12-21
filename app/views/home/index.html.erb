@@ -4,6 +4,14 @@
 <% end %>
 
 <h2>Upcoming Events</h2>
+<%= form_with url: root_path, method: :get do |f| %>
+  <%= f.text_field :search,
+      value: params[:search],
+      placeholder: "Search by event, city or venue" %>
+
+  <%= f.submit "Search" %>
+  <%= link_to "Clear", root_path %>
+<% end %>
 
 <% @events.each do |event| %>
   <div>
