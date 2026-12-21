@@ -23,13 +23,33 @@ class BookingsController < ApplicationController
     @booking = @event.bookings.new(booking_params)
     @booking.user = current_user
 
-    booking_saved = Booking.transaction do
-      if @booking.save
-        @booking.discount_code&.increment!(:used_count)
-        true
-      else
-        false
+    begin
+      booking_saved = Booking.transaction do
+        @booking.booking_items.each do |item|
+          ticket_type = TicketType.find(item.ticket_type_id)
+
+          ticket_type.lock_version = params.dig(
+            :ticket_type_lock_versions,
+            item.ticket_type_id.to_s
+          ).to_i
+
+          ticket_type.touch
+        end
+
+        if @booking.save
+          @booking.discount_code&.increment!(:used_count)
+          true
+        else
+          raise ActiveRecord::Rollback
+        end
       end
+
+    rescue ActiveRecord::StaleObjectError
+      @booking.errors.add(
+        :base,
+        "Ticket availability has changed. Please refresh the page and try again."
+      )
+      booking_saved = false
     end
 
     if booking_saved

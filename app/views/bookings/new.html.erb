@@ -21,6 +21,8 @@
       <p>Price: <%= item_form.object.ticket_type.price %></p>
 
       <%= item_form.hidden_field :ticket_type_id %>
+      <%= hidden_field_tag "ticket_type_lock_versions[#{item_form.object.ticket_type_id}]",
+      item_form.object.ticket_type.lock_version %>
 
       <%= item_form.label :quantity, "Quantity" %>
       <%= item_form.number_field :quantity, min: 0, max: 6 %>
