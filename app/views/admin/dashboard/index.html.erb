@@ -1,6 +1,8 @@
+
 <h1>Admin Dashboard</h1>
 
 <h2>Welcome, <%= current_user.full_name %></h2>
+
 <%= link_to "Manage Categories", categories_path %>
 
 <h2>Pending Organisers</h2>
@@ -11,6 +13,19 @@
     <p>Email: <%= organiser.email %></p>
     <p>Status: <%= organiser.organiser_approval_status %></p>
   </div>
-  <%= button_to "Approve", admin_organiser_approval_path(organiser), method: :patch ,params: {status: "approved" }%>
-  <%= button_to "Reject", admin_organiser_approval_path(organiser), method: :patch ,params: { status: "rejected" } %>
+
+  <%= button_to "Approve",
+      admin_organiser_approval_path(organiser),
+      method: :patch,
+      params: { status: "approved" } %>
+
+  <%= form_with url: admin_organiser_approval_path(organiser),
+                method: :patch do |f| %>
+    <%= f.hidden_field :status, value: "rejected" %>
+
+    <%= f.label :rejection_reason, "Reason for rejection" %>
+    <%= f.text_area :rejection_reason, required: true %>
+
+    <%= f.submit "Reject" %>
+  <% end %>
 <% end %>

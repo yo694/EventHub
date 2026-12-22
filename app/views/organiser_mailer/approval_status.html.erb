@@ -1,0 +1,16 @@
+<h1>EventHub Organiser Account Update</h1>
+
+<p>Hi <%= @organiser.full_name %>,</p>
+
+<% if @status == "approved" %>
+  <p>Congratulations! Your organiser account has been approved.</p>
+  <p>You can now create and publish events on EventHub.</p>
+<% else %>
+  <p>Unfortunately, your organiser account has been rejected.</p>
+
+  <% if @rejection_reason.present? %>
+    <p>Reason: <%= @rejection_reason %></p>
+  <% end %>
+<% end %>
+
+<p>Regards,<br>EventHub Team</p>
