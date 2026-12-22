@@ -53,6 +53,8 @@ class BookingsController < ApplicationController
     end
 
     if booking_saved
+      BookingMailer.confirmation(@booking).deliver_later
+      
       redirect_to booking_path(@booking),
                   notice: "Booking created successfully."
     else
