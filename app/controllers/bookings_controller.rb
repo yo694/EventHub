@@ -54,6 +54,8 @@ class BookingsController < ApplicationController
 
     if booking_saved
       BookingMailer.confirmation(@booking).deliver_later
+      BookingMailer.organiser_booking_notification(@booking).deliver_later
+
       
       redirect_to booking_path(@booking),
                   notice: "Booking created successfully."
@@ -90,6 +92,7 @@ class BookingsController < ApplicationController
     end
 
     if booking_cancelled
+      BookingMailer.organiser_cancellation_notification(@booking).deliver_later
       redirect_to bookings_path, notice: "Booking cancelled successfully."
     else
       redirect_to booking_path(@booking),

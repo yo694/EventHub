@@ -1,0 +1,23 @@
+<h1>Booking Cancelled</h1>
+
+<p>Hi <%= @organiser.full_name %>,</p>
+
+<p>An attendee has cancelled their booking for your event.</p>
+
+<h2>Event Details</h2>
+
+<p><strong>Event:</strong> <%= @event.title %></p>
+<p><strong>Venue:</strong> <%= @event.venue %></p>
+<p><strong>Event Date:</strong> <%= @event.start_time.strftime("%d %B %Y, %I:%M %p") %></p>
+
+<h2>Attendee Details</h2>
+
+<p><strong>Name:</strong> <%= @attendee.full_name %></p>
+<p><strong>Email:</strong> <%= @attendee.email %></p>
+<p><strong>Booking Reference:</strong> <%= @booking.booking_reference %></p>
+
+<p><strong>Booking Status:</strong> Cancelled</p>
+
+<p>The cancelled seats are now available for other attendees.</p>
+
+<p>Regards,<br>EventHub Team</p>

@@ -1,0 +1,44 @@
+<h1>New Booking Received!</h1>
+
+<p>Hi <%= @organiser.full_name %>,</p>
+
+<p>Someone has booked your event.</p>
+
+<h2>Event Details</h2>
+
+<p><strong>Event:</strong> <%= @event.title %></p>
+<p><strong>Venue:</strong> <%= @event.venue %></p>
+<p><strong>City:</strong> <%= @event.city %></p>
+<p><strong>Event Date:</strong> <%= @event.start_time.strftime("%d %B %Y, %I:%M %p") %></p>
+
+<h2>Attendee Details</h2>
+
+<p><strong>Name:</strong> <%= @attendee.full_name %></p>
+<p><strong>Email:</strong> <%= @attendee.email %></p>
+<p><strong>Booking Reference:</strong> <%= @booking.booking_reference %></p>
+
+<h2>Tickets Booked</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Ticket Type</th>
+      <th>Quantity</th>
+      <th>Price</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @booking_items.each do |item| %>
+      <tr>
+        <td><%= item.ticket_type.name %></td>
+        <td><%= item.quantity %></td>
+        <td>₹<%= item.price %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p><strong>Total Amount:</strong> ₹<%= @booking.total_amount %></p>
+
+<p>Regards,<br>EventHub Team</p>
