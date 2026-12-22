@@ -1,9 +1,7 @@
 <h1>My Bookings</h1>
 
 <% upcoming_bookings = @bookings.select { |booking| booking.active? && booking.event.start_time > Time.current } %>
-
 <% past_bookings = @bookings.select { |booking| booking.active? && booking.event.end_time < Time.current } %>
-
 <% cancelled_bookings = @bookings.select(&:cancelled?) %>
 
 <h2>Upcoming Bookings</h2>
@@ -14,9 +12,18 @@
       <h3><%= booking.event.title %></h3>
       <p>Reference: <%= booking.booking_reference %></p>
       <p>Event Date: <%= booking.event.start_time.strftime("%d-%m-%Y %I:%M %p") %></p>
-      <p>Total: <%= booking.total_amount %></p>
+      <p>Total: ₹<%= booking.total_amount %></p>
 
       <%= link_to "View Details", booking_path(booking) %>
+
+      <% if booking.event.start_time > 24.hours.from_now %>
+        <%= button_to "Cancel Booking",
+            booking_path(booking),
+            method: :delete,
+            data: { turbo_confirm: "Are you sure you want to cancel this booking?" } %>
+      <% else %>
+        <p>Cancellation is no longer available.</p>
+      <% end %>
     </div>
     <hr>
   <% end %>
@@ -31,8 +38,7 @@
     <div>
       <h3><%= booking.event.title %></h3>
       <p>Reference: <%= booking.booking_reference %></p>
-      <p>Total: <%= booking.total_amount %></p>
-
+      <p>Total: ₹<%= booking.total_amount %></p>
       <%= link_to "View Details", booking_path(booking) %>
     </div>
     <hr>
@@ -49,7 +55,6 @@
       <h3><%= booking.event.title %></h3>
       <p>Reference: <%= booking.booking_reference %></p>
       <p>Status: <%= booking.status.capitalize %></p>
-
       <%= link_to "View Details", booking_path(booking) %>
     </div>
     <hr>

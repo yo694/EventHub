@@ -69,6 +69,11 @@ class BookingsController < ApplicationController
   end
 
   def destroy
+     if @booking.cancelled?
+      redirect_to booking_path(@booking),
+                alert: "This booking has already been cancelled."
+     return
+  end
     if @booking.event.start_time <= 24.hours.from_now
       redirect_to booking_path(@booking),
                   alert: "Bookings can only be cancelled at least 24 hours before the event."
