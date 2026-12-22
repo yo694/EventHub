@@ -26,6 +26,6 @@ Rails.application.routes.draw do
 
   root "home#index"
   patch "events/:id/publish", to: "events#publish", as: :publish_event
-
   
+  mount LetterOpenerWeb::Engine, at: "/letter_opener"
 end

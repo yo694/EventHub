@@ -30,9 +30,16 @@ class User < ApplicationRecord
   validates :phone_number,
                 format: { with: /\A[6-9]\d{9}\z/ },
                 allow_blank: true
+  
+  after_create_commit :send_welcome_email
 
   def organiser_approved?
     organiser? && approved?
   end
 
+  private
+
+  def send_welcome_email
+    UserMailer.welcome_email(self).deliver_later
+  end
 end

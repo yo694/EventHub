@@ -69,3 +69,8 @@ end
 gem 'devise'
 gem "pagy"
 gem "json", "< 3"
+
+group :development do
+  gem "letter_opener"
+  gem "letter_opener_web"
+end
